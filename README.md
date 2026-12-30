@@ -5,7 +5,7 @@ Frame interpolation (e.g. 30fps → 60fps, RIFE) and super-resolution
 (e.g. 720p → 1440p, Real-ESRGAN), with PyTorch MPS inference and
 VideoToolbox hardware encoding.
 
-[日本語版 README はこちら](README.ja.md)
+[日本語版 README はこちら](https://github.com/tompenguin/venhance/blob/main/README.ja.md)
 
 ## Why venhance?
 
@@ -37,20 +37,19 @@ are Windows-centric GUIs. venhance fills that gap:
 
 ## Installation
 
-Install as a global command (recommended):
-
 ```sh
-uv tool install .        # run at the repository root
+uv tool install venhance
 uv tool update-shell     # only if ~/.local/bin is not on your PATH (restart your shell)
 ```
 
-After that, run `venhance ...` from anywhere. After updating the code,
-reinstall with `uv tool install . --force`. Uninstall with
-`uv tool uninstall venhance`.
+After that, run `venhance ...` from anywhere. Update with
+`uv tool upgrade venhance` and uninstall with `uv tool uninstall venhance`.
 
-For development, run directly inside the repository:
+For development, run from a clone of the repository:
 
 ```sh
+git clone https://github.com/tompenguin/venhance.git
+cd venhance
 uv sync
 uv run venhance ...
 ```
@@ -121,11 +120,11 @@ Measured on an Apple M5, 720p input, fp16 on MPS:
 
 ## Design
 
-See [DESIGN.md](DESIGN.md).
+See [DESIGN.md](https://github.com/tompenguin/venhance/blob/main/DESIGN.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, with vendored code under MIT and Apache-2.0 — see [LICENSE](https://github.com/tompenguin/venhance/blob/main/LICENSE).
 
 This project vendors code from other open-source projects:
 

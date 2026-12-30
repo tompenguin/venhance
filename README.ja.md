@@ -27,20 +27,19 @@
 
 ## インストール
 
-グローバルコマンドとしてインストール（推奨）:
-
 ```sh
-uv tool install .        # リポジトリのルートで実行
+uv tool install venhance
 uv tool update-shell     # ~/.local/bin がPATHに無い場合のみ（シェル再起動が必要）
 ```
 
-以降はどこからでも `venhance ...` で実行できます。コード更新後は
-`uv tool install . --force` で再インストールしてください。
-アンインストールは `uv tool uninstall venhance`。
+以降はどこからでも `venhance ...` で実行できます。更新は
+`uv tool upgrade venhance`、アンインストールは `uv tool uninstall venhance`。
 
-開発用にリポジトリ内で直接動かす場合:
+開発する場合は、リポジトリを取得して直接動かします:
 
 ```sh
+git clone https://github.com/tompenguin/venhance.git
+cd venhance
 uv sync
 uv run venhance ...
 ```
@@ -115,7 +114,7 @@ Apple M5・720p入力・MPS + fp16 での実測値:
 
 ## ライセンス
 
-MIT — [LICENSE](LICENSE) を参照。
+MIT（同梱する外部コードは MIT と Apache-2.0） — [LICENSE](LICENSE) を参照。
 
 `src/venhance/vendor/rife_arch.py` は
 [Fannovel16/ComfyUI-Frame-Interpolation](https://github.com/Fannovel16/ComfyUI-Frame-Interpolation)（MIT）
