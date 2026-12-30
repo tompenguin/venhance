@@ -40,13 +40,14 @@ def clips(tmp_path_factory) -> dict[str, Path]:
     ffmpeg(*src, *x264, d / "silent.mp4")
     ffmpeg(*sine, "-c:a", "aac", d / "audio.m4a")
     ffmpeg(
-        *src, "-vf", "scale=out_color_matrix=bt709:out_range=tv", *x264,
-        "-colorspace", "bt709", "-color_primaries", "bt709",
-        "-color_trc", "bt709", "-color_range", "tv", d / "bt709.mp4",
+        *src, "-vf",
+        "scale=out_color_matrix=bt709:out_range=tv,"
+        "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv",
+        *x264, d / "bt709.mp4",
     )
     ffmpeg(
         *src, "-vf", r"setpts='if(lt(N\,3)\,N\,N*2)/30/TB'", "-fps_mode", "vfr",
-        *x264, d / "vfr.mp4",
+        *x264, "-bf", "0", d / "vfr.mp4",
     )
     ffmpeg(
         "-f", "lavfi", "-i", "color=black:s=96x64:r=30:d=0.1",
