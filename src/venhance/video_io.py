@@ -155,6 +155,17 @@ class FrameWriter(FfmpegProcess):
                 tag_args += [flag, value]
         sws = _sws_color_opts(source, "out")
         to_yuv = f"scale={sws},format=yuv420p" if sws else "format=yuv420p"
+        # Recent ffmpeg releases take these tags from the frames, not the flags.
+        frame_tags = [
+            f"{key}={value}"
+            for key, value in [
+                ("color_primaries", source.color_primaries),
+                ("color_trc", source.color_trc),
+            ]
+            if value is not None
+        ]
+        if frame_tags:
+            to_yuv += ",setparams=" + ":".join(frame_tags)
         cmd = [
             "ffmpeg", "-v", "error", "-y",
             "-f", "rawvideo", "-pix_fmt", "rgb24",

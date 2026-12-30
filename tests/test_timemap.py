@@ -55,3 +55,26 @@ def test_no_upsample_needed_below_ratio_two():
     frames = collect(6, Fraction(25), Fraction(30))
     ts = {f.t for f in frames if f.needs_interp}
     assert ts == {Fraction(1, 6), Fraction(2, 6), Fraction(3, 6), Fraction(4, 6), Fraction(5, 6)}
+
+
+def test_near_exact_positions_snap_to_source_frames():
+    # 30.0001 -> 60 drifts slightly off the source frames
+    src, dst = Fraction(300001, 10000), Fraction(60)
+    frames = collect(5, src, dst)
+    assert [f.pair for f in frames if not f.needs_interp][:5] == [0, 1, 2, 3, 4]
+    assert all(f.t == 0 for f in frames if not f.needs_interp)
+    just_below = list(timemap.plan_pair(0, 1, Fraction(9999, 10000), Fraction(1)))
+    assert [(f.pair, f.t) for f in just_below] == [(1, 0)]
+
+
+def test_snapping_tolerance_is_a_thousandth_of_a_frame():
+    def first(position):
+        return next(timemap.plan_pair(0, 1, position, Fraction(1)))
+
+    thousandth = Fraction(1, 1000)
+    assert [(f.pair, f.t) for f in (first(thousandth), first(1 - thousandth))] == [(0, 0), (1, 0)]
+    for position in (2 * thousandth, 1 - 2 * thousandth):
+        assert first(position).t == position
+        assert first(position).needs_interp
+    assert not timemap.OutputFrame(0, 0, thousandth).needs_interp
+    assert not timemap.OutputFrame(0, 0, 1 - thousandth).needs_interp
