@@ -177,3 +177,15 @@ def test_missing_ffmpeg(clips, monkeypatch):
     monkeypatch.setattr(shutil, "which", lambda name: None)
     with pytest.raises(FfmpegNotFoundError, match="ffmpeg not found"):
         FrameReader(info)
+
+
+@pytest.mark.parametrize(
+    ("angle", "turns", "size"), [(90, 1, (64, 96)), (-90, -1, (64, 96)), (180, 2, (96, 64))]
+)
+def test_rotated_video_is_read_upright(clips, angle, turns, size):
+    info = probe(clips[f"rotated{angle}"])
+    assert (info.width, info.height) == size
+    frames, originals = read_all(clips[f"rotated{angle}"]), read_all(clips["av"])
+    assert len(frames) == len(originals)
+    for frame, original in zip(frames, originals):
+        assert np.abs(frame.astype(int) - np.rot90(original, turns)).mean() < 8

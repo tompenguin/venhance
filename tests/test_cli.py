@@ -248,7 +248,7 @@ def test_models_list(cli, fake_models):
     assert re.search("name ┃ kind ┃ file ┃ downloaded ┃", out)
     for row in (
         "rife-v4.7 (default) │ interp │ rife47.pth │ ✓ │",
-        "rife-v4.26 │ interp │ rife426.pth │ - │",
+        "rife-v4.26 │ interp │ rife426.pth │ ✓ │",
         "realesr-general (default) │ upscale │ realesr-general-x4v3.pth │ ✓ │",
         "realesr-anime │ upscale │ realesr-animevideov3.pth │ ✓ │",
         "realesrgan-x4plus │ upscale │ RealESRGAN_x4plus.pth │ ✓ │",

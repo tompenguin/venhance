@@ -26,7 +26,7 @@ def require_tool(name: str) -> str:
 @dataclass(frozen=True)
 class VideoInfo:
     path: Path
-    width: int
+    width: int  # as decoded, with the rotation tag applied
     height: int
     fps: Fraction  # rate used for CFR decode
     duration: float | None  # seconds
@@ -60,6 +60,14 @@ def _parse_rate(s: str | None) -> Fraction | None:
     except (ValueError, ZeroDivisionError):
         return None
     return f if f > 0 else None
+
+
+def _is_sideways(stream: dict) -> bool:
+    """Whether ffmpeg swaps width and height when it applies the rotation tag."""
+    for data in stream.get("side_data_list", []):
+        if "rotation" in data:
+            return abs(abs(float(data["rotation"])) % 180 - 90) < 1
+    return False
 
 
 def probe(path: Path) -> VideoInfo:
@@ -102,10 +110,14 @@ def probe(path: Path) -> VideoInfo:
     elif duration is not None:
         nb_frames = round(duration * fps)
 
+    width, height = int(v["width"]), int(v["height"])
+    if _is_sideways(v):
+        width, height = height, width
+
     return VideoInfo(
         path=path,
-        width=int(v["width"]),
-        height=int(v["height"]),
+        width=width,
+        height=height,
         fps=fps,
         duration=duration,
         nb_frames=nb_frames,

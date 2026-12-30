@@ -14,7 +14,7 @@ from venhance.vendor.realesrgan_arch import RRDBNet, SRVGGNetCompact
 from venhance.vendor.rife_arch import IFNet
 
 PATH = Path(__file__).with_name("reference_outputs.npz")
-RIFE_MODELS = ["rife-v4.7"]
+RIFE_MODELS = ["rife-v4.7", "rife-v4.26"]
 SR_MODELS = ["realesr-general", "realesr-anime", "realesrgan-x4plus"]
 NETWORKS = {
     "ifnet": lambda: IFNet(arch_ver="4.7"),
