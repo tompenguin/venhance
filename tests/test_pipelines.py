@@ -166,12 +166,14 @@ def test_videotoolbox_encoding(tmp_path, fake_models, codec, name, tag):
     src = tmp_path / "in.mp4"
     subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x192:r=30:d=0.2",
+         "-vf", "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv",
          "-c:v", "libx264", "-pix_fmt", "yuv420p", str(src)], check=True,
     )
     out = tmp_path / ("out.mov" if codec == "prores" else "out.mp4")
     run_pipeline(src, out, RunOptions(fps=Fraction(60), codec=codec, device="cpu"))
     info = probe(out)
     assert (info.codec, info.width, info.height, info.fps) == (name, 640, 384, 60)
+    assert (info.color_primaries, info.color_trc) == ("bt709", "bt709")
     assert len(read_all(out)) == 12
     stream_tag = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0",
