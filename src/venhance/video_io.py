@@ -118,7 +118,7 @@ class FrameReader(FfmpegProcess):
 _CODEC_ARGS = {
     "hevc": ["-c:v", "hevc_videotoolbox", "-tag:v", "hvc1"],
     "h264": ["-c:v", "h264_videotoolbox"],
-    "prores": ["-c:v", "prores_videotoolbox", "-profile:v", "2"],
+    "prores": ["-c:v", "prores_videotoolbox", "-profile:v", "2", "-allow_sw", "1"],
 }
 
 

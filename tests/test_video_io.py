@@ -158,7 +158,7 @@ def test_colors_follow_the_source_tags(
     [
         ("hevc", ["-c:v", "hevc_videotoolbox", "-tag:v", "hvc1", "-q:v", "65"]),
         ("h264", ["-c:v", "h264_videotoolbox", "-q:v", "65"]),
-        ("prores", ["-c:v", "prores_videotoolbox", "-profile:v", "2", "-vf"]),
+        ("prores", ["-c:v", "prores_videotoolbox", "-profile:v", "2", "-allow_sw", "1", "-vf"]),
     ],
 )
 def test_encoder_arguments(clips, tmp_path, monkeypatch, codec, expected):

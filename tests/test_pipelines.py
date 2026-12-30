@@ -157,6 +157,35 @@ def test_never_overwrites_the_input(clips, run, opts):
     assert clips["silent"].read_bytes() == before
 
 
+@pytest.fixture(params=["smpte2084", "arib-std-b67"])
+def hdr_clip(request, tmp_path):
+    path = tmp_path / "hdr.mp4"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x192:r=30:d=0.2",
+         "-vf", "scale=out_color_matrix=bt2020:out_range=tv,format=yuv420p10le,"
+         f"setparams=colorspace=bt2020nc:color_primaries=bt2020:color_trc={request.param}:range=tv",
+         "-c:v", "libx265", "-x265-params", "log-level=error", str(path)], check=True,
+    )
+    return path
+
+
+def check_hdr_tags(src, out):
+    run_pipeline(src, out, RunOptions(fps=Fraction(60), device="cpu"))
+    before, after = probe(src), probe(out)
+    assert before.color_trc in ("smpte2084", "arib-std-b67")
+    for tag in ("color_space", "color_primaries", "color_trc", "color_range"):
+        assert getattr(after, tag) == getattr(before, tag)
+
+
+def test_hdr_tags_are_kept(hdr_clip, tmp_path, fake_models, software_encoder):
+    check_hdr_tags(hdr_clip, tmp_path / "out.mp4")
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs VideoToolbox (macOS)")
+def test_videotoolbox_keeps_hdr_tags(hdr_clip, tmp_path, fake_models):
+    check_hdr_tags(hdr_clip, tmp_path / "out.mp4")
+
+
 @pytest.mark.skipif(sys.platform != "darwin", reason="needs VideoToolbox (macOS)")
 @pytest.mark.parametrize(
     ("codec", "name", "tag"),
