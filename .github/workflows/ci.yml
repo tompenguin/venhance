@@ -19,7 +19,21 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: brew install ffmpeg
       - run: uv sync --locked
-      - run: uv run --locked pytest -rs
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/venhance/models
+          key: models-${{ hashFiles('src/venhance/models.py') }}
+      - name: Download models
+        shell: bash
+        run: |
+          for model in rife-v4.7 rife-v4.26 realesr-general realesr-anime realesrgan-x4plus; do
+            uv run --locked venhance models download "$model"
+          done
+      - name: Test
+        shell: bash
+        run: uv run --locked pytest -rs | tee pytest.log
+      - name: Require that no test was skipped
+        run: "! grep '^SKIPPED' pytest.log"
 
   merge:
     needs: test
