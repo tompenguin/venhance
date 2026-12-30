@@ -29,6 +29,15 @@ jobs:
           for model in rife-v4.7 rife-v4.26 realesr-general realesr-anime realesrgan-x4plus; do
             uv run --locked venhance models download "$model"
           done
+      - name: Diagnose ProRes encoding (temporary)
+        continue-on-error: true
+        shell: bash {0}
+        run: |
+          for extra in "" "-allow_sw 1"; do
+            echo "=== options: [$extra]"
+            ffmpeg -v verbose -y -f lavfi -i testsrc2=s=640x384:r=60:d=0.2 -vf format=yuv420p -c:v prores_videotoolbox -profile:v 2 $extra "$RUNNER_TEMP/out.mov" 2>&1
+            echo "=== exit $?"
+          done
       - name: Test
         shell: bash
         run: uv run --locked pytest -rs | tee pytest.log
