@@ -31,6 +31,10 @@ class Rife:
 
         state = torch.load(weights, map_location="cpu", weights_only=True)
         state = {k.removeprefix("module."): v for k, v in state.items()}
+        # Training-only parts of the checkpoint, unused at inference.
+        state = {
+            k: v for k, v in state.items() if not k.startswith(("teacher.", "caltime."))
+        }
         net = IFNet(arch_ver=spec.arch_ver)
         net.load_state_dict(state, strict=True)
         if fp16 is None:

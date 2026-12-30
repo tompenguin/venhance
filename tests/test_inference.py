@@ -5,9 +5,14 @@ import numpy as np
 import pytest
 import torch
 from conftest import REAL_CACHE_DIR
-from reference_outputs import NETWORKS, PATH, run_model, run_network
-from reference_outputs import RIFE_MODELS as REFERENCE_RIFE
-from reference_outputs import SR_MODELS as REFERENCE_SR
+from reference_outputs import (
+    NETWORKS,
+    PATH,
+    RIFE_MODELS,
+    SR_MODELS,
+    run_model,
+    run_network,
+)
 
 from venhance import models
 from venhance.rife import Rife, resolve_device
@@ -69,9 +74,10 @@ def test_to_tensor(fake_models, frames):
     np.testing.assert_allclose(t[0].permute(1, 2, 0).numpy() * 255, frame, atol=1e-3)
 
 
-def test_rife_output_matches_input_frame_layout(fake_models, frames):
+@pytest.mark.parametrize("name", ["rife-v4.7", "rife-v4.26"])
+def test_rife_output_matches_input_frame_layout(fake_models, frames, name):
     a, b = frames
-    out = interpolate(Rife("rife-v4.7", device="cpu"), a, b)
+    out = interpolate(Rife(name, device="cpu"), a, b)
     assert out.shape == a.shape
     assert out.dtype == np.uint8
     expected = (a.astype(float) + b) / 2
@@ -137,18 +143,6 @@ def real_weights(request, monkeypatch):
     return request.param
 
 
-RIFE_MODELS = [
-    "rife-v4.7",
-    pytest.param(
-        "rife-v4.26",
-        marks=pytest.mark.xfail(
-            strict=True, raises=RuntimeError,
-            reason="weights contain keys the network does not accept",
-        ),
-    ),
-]
-
-
 def check_interpolation(rife, frames):
     a, b = frames
     out = interpolate(rife, a, b)
@@ -184,7 +178,7 @@ def test_network_output_is_unchanged(name):
     assert error < 1e-3 * expected.std()
 
 
-@pytest.mark.parametrize("real_weights", REFERENCE_RIFE + REFERENCE_SR, indirect=True)
+@pytest.mark.parametrize("real_weights", RIFE_MODELS + SR_MODELS, indirect=True)
 def test_real_weights_output_is_unchanged(real_weights):
     assert psnr(run_model(real_weights), np.load(PATH)[real_weights]) > 50
 

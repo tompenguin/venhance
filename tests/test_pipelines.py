@@ -239,3 +239,25 @@ def test_options_reach_models_and_encoder(
     run(clips["silent"], tmp_path / "out.mp4", dataclasses.replace(opts, codec="h264"))
     encode = ffmpeg_commands[-1]
     assert encode[encode.index("-q:v") + 1] == "80"
+
+
+@pytest.mark.parametrize(
+    ("run", "opts", "size"),
+    [
+        (run_interp, InterpOptions(factor=Fraction(2), device="cpu"), (64, 96)),
+        (run_upscale, UpscaleOptions(device="cpu"), (128, 192)),
+        (run_pipeline, RunOptions(factor=Fraction(2), device="cpu"), (128, 192)),
+    ],
+)
+def test_rotated_video_keeps_its_picture(
+    clips, tmp_path, fake_models, software_encoder, run, opts, size
+):
+    out = tmp_path / "out.mp4"
+    run(clips["rotated90"], out, opts)
+    info = probe(out)
+    assert (info.width, info.height) == size
+    first = read_all(out)[0]
+    k = size[0] // 64
+    small = first.reshape(96, k, 64, k, 3).mean((1, 3))
+    upright = np.rot90(read_all(clips["av"])[0])
+    assert np.abs(small - upright).mean() < 10

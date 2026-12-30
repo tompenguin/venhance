@@ -55,6 +55,11 @@ def clips(tmp_path_factory) -> dict[str, Path]:
         "-filter_complex", "[0][1]concat", *x264, d / "cut.mp4",
     )
     ffmpeg("-i", d / "silent.mp4", "-c", "copy", d / "no_count.mkv")
+    for angle in (90, -90, 180):
+        ffmpeg(
+            "-display_rotation", angle, "-i", d / "av.mp4", "-c", "copy",
+            d / f"rotated{angle}.mp4",
+        )
     ffmpeg("-i", d / "silent.mp4", "-c", "copy", "-bsf:v", "h264_mp4toannexb", d / "raw.h264")
     return {p.stem: p for p in d.iterdir()}
 
@@ -111,6 +116,9 @@ def fake_weights(tmp_path_factory):
     rrdb = RRDBNet(3, 3, scale=4, num_feat=8, num_block=1)
     rife = _zeros(IFNet(arch_ver="4.7"))
     torch.save({f"module.{k}": v for k, v in rife.items()}, d / "rife47.pth")
+    rife = _zeros(IFNet(arch_ver="4.26"))
+    rife |= {"teacher.conv.weight": torch.zeros(1), "caltime.0.weight": torch.zeros(1)}
+    torch.save({f"module.{k}": v for k, v in rife.items()}, d / "rife426.pth")
     torch.save({"params": _zeros(compact)}, d / "realesr-general-x4v3.pth")
     torch.save({"params": compact.state_dict()}, d / "realesr-animevideov3.pth")
     torch.save({"params_ema": rrdb.state_dict()}, d / "RealESRGAN_x4plus.pth")
