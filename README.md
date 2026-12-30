@@ -32,25 +32,24 @@ are Windows-centric GUIs. venhance fills that gap:
 ## Requirements
 
 - macOS (Apple Silicon)
-- ffmpeg: `brew install ffmpeg`
-- [uv](https://docs.astral.sh/uv/): `brew install uv`
+- [Homebrew](https://brew.sh/)
 
 ## Installation
 
-Install as a global command (recommended):
-
 ```sh
-uv tool install .        # run at the repository root
-uv tool update-shell     # only if ~/.local/bin is not on your PATH (restart your shell)
+brew install tompenguin/tap/venhance
 ```
 
-After that, run `venhance ...` from anywhere. After updating the code,
-reinstall with `uv tool install . --force`. Uninstall with
-`uv tool uninstall venhance`.
+After that, run `venhance ...` from anywhere. Upgrade with
+`brew upgrade venhance` and uninstall with `brew uninstall venhance`.
 
-For development, run directly inside the repository:
+For development, install ffmpeg and [uv](https://docs.astral.sh/uv/) and run
+from a clone of the repository:
 
 ```sh
+brew install ffmpeg uv
+git clone https://github.com/tompenguin/venhance.git
+cd venhance
 uv sync
 uv run venhance ...
 ```
@@ -125,7 +124,7 @@ See [DESIGN.md](DESIGN.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, with vendored code under MIT and Apache-2.0 — see [LICENSE](LICENSE).
 
 This project vendors code from other open-source projects:
 
