@@ -3,8 +3,8 @@ name = "venhance"
 version = "0.1.0"
 description = "AI video enhancer CLI for Apple Silicon — frame interpolation (RIFE) and super-resolution (Real-ESRGAN) with native MPS inference and VideoToolbox encoding"
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND Apache-2.0"
+license-files = ["LICENSE", "licenses/*.txt"]
 authors = [{ name = "Tomohiro Aota" }]
 requires-python = ">=3.12"
 keywords = [

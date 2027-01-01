@@ -32,12 +32,16 @@ This project vendors code derived from the following projects:
   and HolyWu/vs-rife (MIT License).
   https://github.com/Fannovel16/ComfyUI-Frame-Interpolation
   https://github.com/hzwer/Practical-RIFE
+  https://github.com/HolyWu/vs-rife
+  License texts: licenses/ComfyUI-Frame-Interpolation.txt,
+  licenses/Practical-RIFE.txt, licenses/vs-rife.txt
 
 - src/venhance/vendor/realesrgan_arch.py
   Derived from XPixelGroup/BasicSR (Apache License 2.0), as used by
   xinntao/Real-ESRGAN (BSD 3-Clause License).
   https://github.com/XPixelGroup/BasicSR
   https://github.com/xinntao/Real-ESRGAN
+  License text: licenses/BasicSR.txt
 
 Model weights are downloaded at runtime from the GitHub Releases of the
 respective upstream projects and are subject to their own licenses.
